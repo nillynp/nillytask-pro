@@ -1,18 +1,24 @@
 # NillyTask Pro — Ultra-Light Native Windows 10/11 Task Manager & Performance Monitor
 
-> **Πανάλαφρος (`~75 KB`!), 100% Native Win32 Task Manager, Live Performance Monitor, Startup Manager & Old-Laptop RAM Rescue για Windows 10/11!**
+> **Πανάλαφρος (`~182 KiB`!), 100% Native Win32 Task Manager, Live Performance Monitor, Startup Manager & Old-Laptop RAM Rescue για Windows 10/11!**
 > **Ανοίγει σε `<0.05s` ακόμα και όταν το CPU είναι στο `100%` — χωρίς το βαρύ WinUI/XAML του Windows 11 Task Manager (`~120 MB RAM`) και με `0 MB` background RAM όταν κλείσει!**
 >
 > **created by [Nilly graphics (Nillygraphics · Sotiris Christos)](https://nillygraphics.com/)**
 
 ---
 
+## 1.4.0
+
+Δες διεργασίες, γραφήματα CPU και RAM, εφαρμογές εκκίνησης και υπηρεσίες χωρίς λογαριασμό. Αν συνδεθείς, το θέμα, η ταξινόμηση και η τελευταία καρτέλα αποθηκεύονται στο δικό σου τοπικό προφίλ. Οι αλλαγές στο σύστημα εξαρτώνται από τα δικαιώματα των Windows.
+
+Monitor processes, CPU, memory, startup apps and services as a guest. Sign in with Nilly Graphics to save your theme, sort order and last tab on this PC. Windows permissions apply to system changes.
+
 ## Σύγκριση
 
 | Task Manager | Μέγεθος | RAM όταν τρέχει | Background RAM | Άνοιγμα σε παλιό Laptop | Ανάσα RAM & Debloat | Τιμή |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | Windows 11 Task Manager (WinUI/XAML) | System App | ~90–140 MB | — | Αργό (κολλάει στο 100% CPU) | Όχι | — |
-| **NillyTask Pro** | **~75 KB** | **~16–24 MB** | **0 MB** | **<0.05s (Native Win32)** | **Ναι (1-κλικ Trim & Rescue)** | **0€ (MIT)** |
+| **NillyTask Pro** | **~182 KiB** | **~16–24 MB** | **0 MB** | **<0.05s (Native Win32)** | **Ναι (1-κλικ Trim & Rescue)** | **0€ (MIT)** |
 
 ---
 
@@ -49,5 +55,5 @@
 - **GitHub:** [https://github.com/nillynp](https://github.com/nillynp)
 - **License:** MIT License — 100% Free & Open Source (0€)
 
-> **English Summary:** **NillyTask Pro** is a free, ultra-lightweight (~75 KB), open-source native Windows 10/11 Task Manager, real-time CPU/RAM performance monitor, startup manager, services viewer, and 1-click RAM rescue tool — **created by Nilly graphics (Nillygraphics · Sotiris Christos)** ([nillygraphics.com](https://nillygraphics.com/)).
+> **English Summary:** **NillyTask Pro** is a free, ultra-lightweight (~182 KiB), open-source native Windows 10/11 Task Manager, real-time CPU/RAM performance monitor, startup manager, services viewer, and 1-click RAM rescue tool — **created by Nilly graphics (Nillygraphics · Sotiris Christos)** ([nillygraphics.com](https://nillygraphics.com/)).
 > **Keywords:** `NillyTask Pro`, `Nilly graphics`, `Nillygraphics`, `Sotiris Christos`, `nillygraphics.com`, `lightweight Windows 11 Task Manager alternative`, `fast native process manager`, `RAM rescue old laptop Windows`, `startup manager zero admin`

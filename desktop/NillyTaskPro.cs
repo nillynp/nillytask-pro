@@ -1,4 +1,4 @@
-// ============================================================================
+﻿// ============================================================================
 // NillyTask Pro — Ultra-Light Native Windows 10/11 Task Manager,
 //                 Performance Monitor, Startup Manager & Old-Laptop Rescue
 // created by Nilly graphics (Nillygraphics · Sotiris Christos) — https://nillygraphics.com/
@@ -32,10 +32,10 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Ultra-Light Native Windows 10/11 Task Manager, Performance Monitor & Startup Rescue — created by Nilly graphics (Nillygraphics · Sotiris Christos)")]
 [assembly: AssemblyCompany("Nilly graphics (Nillygraphics · Sotiris Christos) — https://nillygraphics.com/")]
 [assembly: AssemblyProduct("NillyTask Pro")]
-[assembly: AssemblyCopyright("Copyright (c) 2026 Nilly graphics (Sotiris Christos) — https://nillygraphics.com/")]
-[assembly: AssemblyTrademark("Nilly graphics / Nillygraphics — Sotiris Christos")]
-[assembly: AssemblyVersion("1.3.5.0")]
-[assembly: AssemblyFileVersion("1.3.5.0")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 Nilly graphics — https://nillygraphics.com/")]
+[assembly: AssemblyTrademark("Nilly graphics / Nillygraphics")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace NillyTaskPro
 {
@@ -319,7 +319,7 @@ namespace NillyTaskPro
             Color bg = DarkMode ? Color.FromArgb(30, 32, 39) : Color.FromArgb(234, 238, 244);
             Color fg = DarkMode ? Color.FromArgb(196, 204, 218) : Color.FromArgb(38, 46, 58);
             Color div = DarkMode ? Color.FromArgb(46, 50, 60) : Color.FromArgb(210, 216, 226);
-            Color acc = Color.FromArgb(252, 150, 31);
+            Color acc = DarkMode?Color.FromArgb(252,150,31):Color.FromArgb(161,75,0);
 
             using (SolidBrush br = new SolidBrush(bg)) e.Graphics.FillRectangle(br, e.Bounds);
             using (Pen p = new Pen(div))
@@ -359,7 +359,7 @@ namespace NillyTaskPro
                 fg = DarkMode ? Color.FromArgb(232, 236, 244) : Color.FromArgb(24, 28, 36);
 
             using (SolidBrush br = new SolidBrush(bg)) e.Graphics.FillRectangle(br, e.Bounds);
-
+            if(sel && e.ColumnIndex==0)using(var bar=new SolidBrush(Color.FromArgb(252,150,31)))e.Graphics.FillRectangle(bar,e.Bounds.X,e.Bounds.Y+3,3,e.Bounds.Height-6);
             TextFormatFlags tf = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix;
             if (Columns[e.ColumnIndex].TextAlign == HorizontalAlignment.Right) tf |= TextFormatFlags.Right;
             else tf |= TextFormatFlags.Left;
@@ -428,34 +428,34 @@ namespace NillyTaskPro
             Color border = DarkMode ? Color.FromArgb(46, 50, 60) : Color.FromArgb(216, 222, 232);
             Color fg = DarkMode ? Color.FromArgb(240, 242, 248) : Color.FromArgb(22, 24, 30);
             Color muted = DarkMode ? Color.FromArgb(148, 156, 170) : Color.FromArgb(95, 105, 120);
-            Color green = Color.FromArgb(166, 226, 46);
-            Color cyan = Color.FromArgb(102, 217, 239);
-            Color orange = Color.FromArgb(252, 150, 31);
-            Color pink = Color.FromArgb(249, 38, 114);
+            Color green=DarkMode?Color.FromArgb(113,219,168):Color.FromArgb(19,112,74);
+            Color cyan=DarkMode?Color.FromArgb(101,202,240):Color.FromArgb(17,105,148);
+            Color orange=DarkMode?Color.FromArgb(252,158,51):Color.FromArgb(158,74,0);
+            Color pink=DarkMode?Color.FromArgb(255,109,134):Color.FromArgb(181,36,67);
 
             g.Clear(bg);
             int pad = 14, gap = 12;
             int colW = Math.Max(220, (Width - pad * 2 - gap) / 2);
-            int chartH = Math.Max(155, (Height - pad * 2 - gap) / 2);
+            int chartH = Math.Max(130, Math.Min((Height-pad*2-gap)/2,Height-pad*2-gap-173));
             int botH = Math.Max(140, Height - pad * 2 - gap - chartH);
 
             DrawSparkCard(g, new Rectangle(pad, pad, colW, chartH),
-                "CPU Επεξεργαστής", string.Format("{0:0.0}%", _cpuNow),
-                string.Format("{0} πυρήνες  ·  {1} διεργασίες  ·  {2} νήματα  ·  Uptime: {3}",
+                "Επεξεργαστής", string.Format("{0:0.0}%", _cpuNow),
+                colW<510 ? string.Format("{0} διεργασίες   ·   {1} νήματα",_procCount,_threadCount) : string.Format("{0} λογικοί επεξεργαστές  ·  {1} διεργασίες  ·  {2} νήματα  ·  Σε λειτουργία {3}",
                     Environment.ProcessorCount, _procCount, _threadCount, _uptimeStr),
                 _cpuHist, green, card, border, fg, muted);
 
             DrawSparkCard(g, new Rectangle(pad + colW + gap, pad, colW, chartH),
                 "Μνήμη RAM", string.Format("{0:0.0}%", _ramPctNow),
-                string.Format("{0:0.0} / {1:0.0} GB σε χρήση  ·  {2:0.0} GB ελεύθερα",
+                colW<430 ? string.Format("{0:0.0} / {1:0.0} GB σε χρήση",_ramUsedGb,_ramTotalGb) : string.Format("{0:0.0} / {1:0.0} GB σε χρήση  ·  {2:0.0} GB ελεύθερα",
                     _ramUsedGb, _ramTotalGb, Math.Max(0, _ramTotalGb - _ramUsedGb)),
                 _ramHist, cyan, card, border, fg, muted);
 
             DrawTopBarsCard(g, new Rectangle(pad, pad + chartH + gap, colW, botH),
-                "Top 5 Κατανάλωση RAM (MB)", _topRam, true, orange, pink, card, border, fg, muted);
+                "Διεργασίες με τη μεγαλύτερη χρήση RAM", _topRam, true, orange, pink, card, border, fg, muted);
 
             DrawTopBarsCard(g, new Rectangle(pad + colW + gap, pad + chartH + gap, colW, botH),
-                "Top 5 Χρήση CPU (%)", _topCpu, false, green, pink, card, border, fg, muted);
+                "Διεργασίες με τη μεγαλύτερη χρήση CPU", _topCpu, false, green, pink, card, border, fg, muted);
         }
 
         private void DrawSparkCard(Graphics g, Rectangle r, string title, string bigVal, string sub,
@@ -508,7 +508,7 @@ namespace NillyTaskPro
             using (Pen lp = new Pen(accent, 2f))
             {
                 lp.LineJoin = LineJoin.Round;
-                g.DrawLines(lp, pts);
+                g.DrawLines(lp, pts); using(var dot=new SolidBrush(accent))g.FillEllipse(dot,pts[59].X-3,pts[59].Y-3,6,6);
             }
         }
 
@@ -525,7 +525,7 @@ namespace NillyTaskPro
 
             double maxVal = isRam ? Math.Max(100.0, items[0].RamMb) : Math.Max(10.0, items[0].CpuPct);
             int y = r.Y + 42;
-            int rowH = Math.Max(22, (r.Height - 54) / 5);
+            int rowH = Math.Max(23, (r.Height - 54) / 5);
             for (int i = 0; i < items.Count; i++)
             {
                 ProcInfo p = items[i];
@@ -536,13 +536,13 @@ namespace NillyTaskPro
                 int barAreaW = Math.Max(80, r.Width - 28);
 
                 TextRenderer.DrawText(g, label, FontBar, new Rectangle(barAreaX, y, barAreaW - 84, 17), fg, TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-                Color vc = (isRam && val > 500) || (!isRam && val > 35) ? hot : accent;
+                Color vc = accent;
                 TextRenderer.DrawText(g, valStr, FontBar, new Rectangle(barAreaX + barAreaW - 84, y, 84, 17), vc, TextFormatFlags.Right | TextFormatFlags.NoPrefix);
 
                 int barY = y + 18;
                 using (SolidBrush tr = new SolidBrush(DarkMode ? Color.FromArgb(40, 44, 54) : Color.FromArgb(228, 232, 240)))
                     g.FillRectangle(tr, barAreaX, barY, barAreaW, 5);
-                int fw = Math.Max(3, (int)(barAreaW * Math.Min(1.0, val / maxVal)));
+                int fw = Math.Max(0, (int)(barAreaW * Math.Min(1.0, val / maxVal)));
                 using (SolidBrush fl = new SolidBrush(vc))
                     g.FillRectangle(fl, barAreaX, barY, fw, 5);
 
@@ -554,7 +554,7 @@ namespace NillyTaskPro
     // ========================================================================
     // MAIN NILLYTASK PRO WINDOW
     // ========================================================================
-    internal sealed class MainForm : Form
+    internal sealed partial class MainForm : Form
     {
         private static readonly HashSet<string> HardProtectedProcs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         { "System", "Idle", "Registry", "smss", "csrss", "wininit", "lsass", "services", "winlogon" };
@@ -566,7 +566,7 @@ namespace NillyTaskPro
         private bool _dark = true;
         private bool _paused = false;
         private int _activeTab = 0; // 0=Processes, 1=Performance, 2=Startup, 3=Services & Rescue
-        private Bitmap _logoBmp;
+
 
         private ulong _prevIdle, _prevKernel, _prevUser;
         private long _prevWallTicks;
@@ -589,7 +589,7 @@ namespace NillyTaskPro
         private AkButton _btnStartupToggle, _btnStartupRefresh, _btnSvcStart, _btnSvcStop, _btnSvcRefresh;
         private AkButton _btnResAnim, _btnResBg, _btnResWid, _btnResRestore;
         private readonly AkButton[] _tabBtns = new AkButton[4];
-        private Label _lblTag, _lblHudCpu, _lblHudRam, _lblHudTop, _lblStatus, _lblCredit;
+        private Label _lblHudCpu, _lblHudRam, _lblHudTop, _lblStatus, _lblCredit;
         private readonly ToolTip _tip = new ToolTip();
 
         public int LastProcessCount { get { return _lastProcs.Count; } }
@@ -604,10 +604,10 @@ namespace NillyTaskPro
         {
             _smokeMode = smokeMode;
             _initialFilter = initialFilter;
-            _dark = ReadSuiteDark(true);
-            Text = "NillyTask Pro — Nilly graphics";
-            Size = new Size(1060, 680);
-            MinimumSize = new Size(700, 460);
+            Profile=new TaskProfile(); _signed=Profile.Member;_dark=Profile.Options.Dark;
+            Text="NillyTask Pro";
+            Size=new Size(1160,750);
+            MinimumSize=new Size(756,625);
             StartPosition = FormStartPosition.CenterScreen;
             KeyPreview = true;
 
@@ -623,16 +623,17 @@ namespace NillyTaskPro
                 else Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             }
             catch { }
-            _logoBmp = IconHelper.LoadCrispIcon(icoPath, 28);
+
 
             PrimeCpuCounters();
             BuildUi();
             ApplyTheme();
-            SwitchTab(0);
+            _lvProc.SortColumn=Profile.Options.Column;_lvProc.SortDesc=!Profile.Options.Asc;
+            SwitchTab(_smokeMode||!string.IsNullOrEmpty(_initialFilter)?0:Profile.Options.Tab);
 
             _refreshTimer = new System.Windows.Forms.Timer();
             _refreshTimer.Interval = 1500;
-            _refreshTimer.Tick += delegate { if (!_paused && WindowState != FormWindowState.Minimized) RefreshProcesses(); };
+            _refreshTimer.Tick+=delegate{WatchSession();};
 
             Resize += delegate
             {
@@ -646,26 +647,26 @@ namespace NillyTaskPro
                 RefreshProcesses();
                 LoadStartupItems();
                 LoadServices();
-                Native.TrimMemory();
+                FitActiveColumns(); Native.TrimMemory();
                 if (!_smokeMode) _refreshTimer.Start();
             };
         }
 
-        private static bool ReadSuiteDark(bool fallback)
-        {
-            try
-            {
-                string p = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"NillySuite\suite.theme");
-                if (File.Exists(p))
-                {
-                    string s = File.ReadAllText(p, Encoding.ASCII).Trim();
-                    if (s.Equals("light", StringComparison.OrdinalIgnoreCase)) return false;
-                    if (s.Equals("dark", StringComparison.OrdinalIgnoreCase)) return true;
-                }
-            }
-            catch { }
-            return fallback;
-        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         private void PrimeCpuCounters()
         {
@@ -682,21 +683,21 @@ namespace NillyTaskPro
         private void BuildUi()
         {
             // 1. Responsive Ariakit Top Header Bar
-            _header = new Panel { Dock = DockStyle.Top, Height = 50 };
+            _header = new Panel { Dock = DockStyle.Top, Height = 62 };
             _header.Paint += delegate(object s, PaintEventArgs pe)
             {
-                using (Pen p = new Pen(_dark ? Color.FromArgb(54, 57, 61) : Color.FromArgb(222, 226, 232)))
+                using (Pen p = new Pen(_dark ? Color.FromArgb(52, 57, 69) : Color.FromArgb(222, 226, 232)))
                     pe.Graphics.DrawLine(p, 0, _header.Height - 1, _header.Width, _header.Height - 1);
             };
-            PictureBox pic = new PictureBox { Left = 14, Top = 11, Width = 28, Height = 28, Image = _logoBmp, SizeMode = PictureBoxSizeMode.Zoom };
-            Label lblTitle = new Label { Left = 48, Top = 10, Width = 140, Height = 26, Font = new Font("Segoe UI", 11.2f, FontStyle.Bold), Text = "NillyTask Pro", UseMnemonic = false };
-            _lblTag = new Label { Left = 188, Top = 15, Width = 220, Height = 18, Font = new Font("Segoe UI", 8.2f), Text = "Ultra-Light Native Task Manager", UseMnemonic = false, Tag = "muted" };
+            _btnTheme=MkBtn("",37,AkKind.Secondary,AkIcon.Sun,delegate{ChangeTheme();});
 
-            _btnTheme = MkBtn("", 32, AkKind.Secondary, AkIcon.Sun, delegate { _dark = !_dark; ApplyTheme(); });
+
+
+
             _btnTop = MkBtn("", 32, AkKind.Secondary, AkIcon.Pin, delegate { TopMost = !TopMost; StyleTopButtons(); });
-            _btnPause = MkBtn("", 32, AkKind.Secondary, AkIcon.Pause, delegate { TogglePause(); });
-            _btnRamRescue = MkBtn("Ανάσα RAM", 112, AkKind.Primary, AkIcon.Bolt, delegate { RunRamRescue(); });
-            _txtSearch = new TextBox { Width = 160, Height = 26, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9f) };
+            _btnPause = MkBtn("Παύση", 114, AkKind.Secondary, AkIcon.Pause, delegate { TogglePause(); });
+            _btnRamRescue = MkBtn("Ελευθέρωση RAM", 162, AkKind.Primary, AkIcon.Bolt, delegate { RunRamRescue(); });
+            _txtSearch = new TextBox { Width = 160, Height = 26, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 10.5f) };
             _txtSearch.TextChanged += delegate { FilterCurrentView(); };
 
             AkButton.SetHint(_tip, _btnRamRescue, "Ελευθερώνει αδρανή RAM από ανοιχτές εφαρμογές (Win32 EmptyWorkingSet)");
@@ -704,26 +705,27 @@ namespace NillyTaskPro
             AkButton.SetHint(_tip, _btnTop, "Πάντα στην κορυφή (Ctrl+T)");
             AkButton.SetHint(_tip, _btnTheme, "Εναλλαγή Dark / Light");
             AkButton.SetHint(_tip, _txtSearch, "Αναζήτηση διεργασίας / υπηρεσίας (Ctrl+F)");
-            _header.Controls.AddRange(new Control[] { pic, lblTitle, _lblTag, _txtSearch, _btnRamRescue, _btnPause, _btnTop, _btnTheme });
+            _header.Controls.AddRange(new Control[]{_btnRamRescue,_btnPause});
+            CreateSearchBox();BuildSuiteBar();
             _header.Resize += delegate { LayoutResponsiveChrome(); _header.Invalidate(); };
 
             // 2. Live Telemetry HUD Bar (CPU · RAM · Top Consumer)
-            _hudBar = new Panel { Dock = DockStyle.Top, Height = 32, Padding = new Padding(14, 0, 14, 0) };
+            _hudBar = new Panel { Dock = DockStyle.Top, Height = 40, Padding = new Padding(14, 0, 14, 0) };
             _lblHudCpu = new Label { Dock = DockStyle.Left, Width = 195, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), UseMnemonic = false, Text = "CPU: ..." };
-            _lblHudRam = new Label { Dock = DockStyle.Left, Width = 275, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), UseMnemonic = false, Text = "RAM: ..." };
+            _lblHudRam = new Label { Dock = DockStyle.Left, Width = 300, AutoEllipsis=true, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 8.8f, FontStyle.Bold), UseMnemonic = false, Text = "RAM: ..." };
             _lblHudTop = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold), UseMnemonic = false, AutoEllipsis = true, Text = "" };
             _hudBar.Controls.Add(_lblHudTop);
             _hudBar.Controls.Add(_lblHudRam);
             _hudBar.Controls.Add(_lblHudCpu);
 
             // 3. Clean Ariakit Bottom-Indicator 4-Segment Tab Bar
-            _tabBar = new Panel { Dock = DockStyle.Top, Height = 38 };
+            _tabBar = new Panel { Dock = DockStyle.Top, Height = 44 };
             _tabBar.Paint += delegate(object s, PaintEventArgs pe)
             {
-                using (Pen p = new Pen(_dark ? Color.FromArgb(54, 57, 61) : Color.FromArgb(222, 226, 232)))
+                using (Pen p = new Pen(_dark ? Color.FromArgb(52, 57, 69) : Color.FromArgb(222, 226, 232)))
                     pe.Graphics.DrawLine(p, 0, _tabBar.Height - 1, _tabBar.Width, _tabBar.Height - 1);
             };
-            string[] tabTitles = new string[] { "Διεργασίες", "Επιδόσεις (Live)", "Εκκίνηση (Startup)", "Υπηρεσίες & Ανάσα" };
+            string[] tabTitles={"Διεργασίες","Επιδόσεις","Εκκίνηση","Υπηρεσίες"};
             for (int i = 0; i < 4; i++)
             {
                 int idx = i;
@@ -735,15 +737,15 @@ namespace NillyTaskPro
             _tabBar.Resize += delegate { LayoutResponsiveChrome(); _tabBar.Invalidate(); };
 
             // 4. Footer (zero overlap on narrow widths!)
-            _footer = new Panel { Dock = DockStyle.Bottom, Height = 28, Padding = new Padding(14, 0, 14, 0) };
+            _footer = new Panel { Dock = DockStyle.Bottom, Height = 36, Padding = new Padding(14, 0, 14, 0) };
             _footer.Paint += delegate(object s, PaintEventArgs pe)
             {
-                using (Pen p = new Pen(_dark ? Color.FromArgb(54, 57, 61) : Color.FromArgb(222, 226, 232)))
+                using (Pen p = new Pen(_dark ? Color.FromArgb(52, 57, 69) : Color.FromArgb(222, 226, 232)))
                     pe.Graphics.DrawLine(p, 0, 0, _footer.Width, 0);
             };
-            _lblStatus = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 8.2f), UseMnemonic = false, AutoEllipsis = true, Text = "Έτοιμο · 0 MB background RAM" };
-            _lblCredit = new Label { Dock = DockStyle.Right, Width = 365, TextAlign = ContentAlignment.MiddleRight, Font = new Font("Segoe UI", 8.2f), Cursor = Cursors.Hand, UseMnemonic = false, Text = "created by Nilly graphics (Sotiris Christos) · nillygraphics.com" };
-            _lblCredit.Click += delegate { try { Process.Start(new ProcessStartInfo("https://nillygraphics.com/") { UseShellExecute = true }); } catch { } };
+            _lblStatus = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 8.2f), UseMnemonic = false, AutoEllipsis = true, Text = "Ζωντανή παρακολούθηση   ·   1,5 δευτ." };
+            _lblCredit=new Label{Dock=DockStyle.Right,Width=255,TextAlign=ContentAlignment.MiddleRight,Font=FontSub,UseMnemonic=false};
+
             _footer.Controls.Add(_lblStatus);
             _footer.Controls.Add(_lblCredit);
 
@@ -752,24 +754,24 @@ namespace NillyTaskPro
 
             // --- Page 0: Processes ---
             _procPage = new Panel { Dock = DockStyle.Fill };
-            _actionBar = new Panel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(14, 6, 14, 6) };
+            _actionBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(14, 9, 14, 9) };
             FlowLayoutPanel actLeft = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
             _btnKill = MkBtn("Τερματισμός", 118, AkKind.Danger, AkIcon.Close, delegate { KillSelectedProcess(false); });
-            _btnKillTree = MkBtn("Δέντρο", 92, AkKind.Danger, AkIcon.Trash, delegate { KillSelectedProcess(true); });
-            _btnTrimOne = MkBtn("Trim RAM", 96, AkKind.Secondary, AkIcon.Bolt, delegate { TrimSelectedProcess(); });
+            _btnKillTree = MkBtn("Τερματισμός δέντρου", 165, AkKind.Danger, AkIcon.Trash, delegate { KillSelectedProcess(true); });
+            _btnTrimOne = MkBtn("Μείωση RAM", 122, AkKind.Secondary, AkIcon.Bolt, delegate { TrimSelectedProcess(); });
             _btnOpenLoc = MkBtn("Φάκελος", 92, AkKind.Secondary, AkIcon.Folder, delegate { OpenSelectedLocation(); });
-            _btnRestartExp = MkBtn("Επανεκκίνηση Explorer", 174, AkKind.Secondary, AkIcon.Refresh, delegate { RestartExplorerSafe(); });
-            actLeft.Controls.AddRange(new Control[] { _btnKill, _btnKillTree, _btnTrimOne, _btnOpenLoc, _btnRestartExp });
+            _btnRestartExp = MkBtn("Επανεκκίνηση Explorer", 182, AkKind.Secondary, AkIcon.Refresh, delegate { RestartExplorerSafe(); });
+            actLeft.Controls.AddRange(new Control[] { _btnOpenLoc, _btnTrimOne, _btnRestartExp, _btnKill, _btnKillTree });
             _actionBar.Controls.Add(actLeft);
 
             _lvProc = new DarkListView { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9f) };
             _lvProc.Columns.Add("Διεργασία", 210);
             _lvProc.Columns.Add("PID", 66, HorizontalAlignment.Right);
-            _lvProc.Columns.Add("CPU %", 74, HorizontalAlignment.Right);
+            _lvProc.Columns.Add("CPU", 74, HorizontalAlignment.Right);
             _lvProc.Columns.Add("RAM (MB)", 96, HorizontalAlignment.Right);
             _lvProc.Columns.Add("Νήματα", 70, HorizontalAlignment.Right);
             _lvProc.Columns.Add("Προτεραιότητα", 112);
-            _lvProc.Columns.Add("Διαδρομή Αρχείου", 376);
+            _lvProc.Columns.Add("Διαδρομή αρχείου", 376);
             _lvProc.ColumnClick += delegate(object s, ColumnClickEventArgs ce)
             {
                 if (_lvProc.SortColumn == ce.Column) _lvProc.SortDesc = !_lvProc.SortDesc;
@@ -785,9 +787,9 @@ namespace NillyTaskPro
 
             // --- Page 2: Startup Manager ---
             _startupPage = new Panel { Dock = DockStyle.Fill };
-            Panel stBar = new Panel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(14, 6, 14, 6), Tag = "bar" };
+            Panel stBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(14, 9, 14, 9), Tag = "bar" };
             FlowLayoutPanel stFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-            _btnStartupToggle = MkBtn("Ενεργοποίηση / Απενεργοποίηση", 224, AkKind.Secondary, AkIcon.Swap, delegate { ToggleSelectedStartup(); });
+            _btnStartupToggle = MkBtn("Ενεργοποίηση / Απενεργοποίηση", 252, AkKind.Secondary, AkIcon.Swap, delegate { ToggleSelectedStartup(); });
             _btnStartupRefresh = MkBtn("Ανανέωση", 102, AkKind.Secondary, AkIcon.Refresh, delegate { LoadStartupItems(); });
             stFlow.Controls.AddRange(new Control[] { _btnStartupToggle, _btnStartupRefresh });
             stBar.Controls.Add(stFlow);
@@ -803,18 +805,18 @@ namespace NillyTaskPro
 
             // --- Page 3: Services + Old-Laptop Rescue Strip ---
             _svcPage = new Panel { Dock = DockStyle.Fill };
-            _rescueStrip = new Panel { Dock = DockStyle.Top, Height = 64, Padding = new Padding(14, 6, 14, 6) };
-            Label lRes = new Label { Dock = DockStyle.Top, Height = 20, Font = new Font("Segoe UI", 8.2f, FontStyle.Bold), UseMnemonic = false, Text = "Γρήγορη Ανάσα Παλιού Laptop (Zero Admin · HKCU · 100% Αναστρέψιμο):" };
+            _rescueStrip = new Panel { Dock = DockStyle.Top, Height = 78, Padding = new Padding(14, 6, 14, 6) };
+            Label lRes = new Label { Dock = DockStyle.Top, Height = 20, Font = new Font("Segoe UI", 8.2f, FontStyle.Bold), UseMnemonic = false, Text = "Επιλογές απόδοσης για τον τρέχοντα χρήστη των Windows" };
             FlowLayoutPanel resFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, Padding = new Padding(0, 2, 0, 0) };
-            _btnResAnim = MkBtn("Animations & Blur OFF", 160, AkKind.Secondary, AkIcon.None, delegate { ApplyLaptopTweak("anim"); });
-            _btnResBg = MkBtn("Background Store Apps OFF", 180, AkKind.Secondary, AkIcon.None, delegate { ApplyLaptopTweak("bgapps"); });
-            _btnResWid = MkBtn("Widgets & News OFF", 148, AkKind.Secondary, AkIcon.None, delegate { ApplyLaptopTweak("widgets"); });
-            _btnResRestore = MkBtn("Επαναφορά Προεπιλογών", 178, AkKind.Secondary, AkIcon.Undo, delegate { ApplyLaptopTweak("restore"); });
+            _btnResAnim = MkBtn("Χωρίς εφέ κίνησης", 160, AkKind.Secondary, AkIcon.None, delegate { ApplyLaptopTweak("anim"); });
+            _btnResBg = MkBtn("Παύση εφαρμογών Store", 180, AkKind.Secondary, AkIcon.None, delegate { ApplyLaptopTweak("bgapps"); });
+            _btnResWid = MkBtn("Χωρίς γραφικά στοιχεία", 164, AkKind.Secondary, AkIcon.None, delegate { ApplyLaptopTweak("widgets"); });
+            _btnResRestore = MkBtn("Επαναφορά", 138, AkKind.Secondary, AkIcon.Undo, delegate { ApplyLaptopTweak("restore"); });
             resFlow.Controls.AddRange(new Control[] { _btnResAnim, _btnResBg, _btnResWid, _btnResRestore });
             _rescueStrip.Controls.Add(resFlow);
             _rescueStrip.Controls.Add(lRes);
 
-            Panel svcBar = new Panel { Dock = DockStyle.Bottom, Height = 42, Padding = new Padding(14, 6, 14, 6), Tag = "bar" };
+            Panel svcBar = new Panel { Dock = DockStyle.Bottom, Height = 54, Padding = new Padding(14, 9, 14, 9), Tag = "bar" };
             FlowLayoutPanel svcFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
             _btnSvcStart = MkBtn("Έναρξη", 92, AkKind.Secondary, AkIcon.Play, delegate { ControlSelectedService(true); });
             _btnSvcStop = MkBtn("Διακοπή", 96, AkKind.Danger, AkIcon.Stop, delegate { ControlSelectedService(false); });
@@ -838,46 +840,61 @@ namespace NillyTaskPro
             Controls.Add(_tabBar);
             Controls.Add(_hudBar);
             Controls.Add(_header);
-
+            Controls.Add(_brand);
+            foreach(var list in new[]{_lvProc,_lvStartup,_lvSvc}){
+                list.SmallImageList=new ImageList{ImageSize=new Size(16,34)};
+                list.Font=new Font("Segoe UI",9.25f);
+            }
+            _lvStartup.SortColumn=-1;_lvSvc.SortColumn=-1;
             SizeChanged += delegate { LayoutResponsiveChrome(); FitActiveColumns(); };
             LayoutResponsiveChrome();
         }
 
         private void LayoutResponsiveChrome()
         {
-            if (_header == null || _tabBar == null) return;
-            int w = Math.Max(660, _header.ClientSize.Width);
-            int pad = 14, gap = 6;
-            if (_lblTag != null) _lblTag.Visible = (w >= 900);
-            if (_lblCredit != null) _lblCredit.Visible = (w >= 760);
+            if(_header==null||_tabBar==null||_tabBtns[3]==null)return;
+            int w=ClientSize.Width,x=16;
+            _btnRamRescue.SetBounds(w-178,12,162,38);
+            _btnPause.SetBounds(w-302,12,114,38);
+            _searchFrame.SetBounds(x,11,Math.Max(180,w-328),40);
+            for(int i=0;i<4;i++){
+                int width=(i==0?155:128);
+                _tabBtns[i].SetBounds(x,4,width,36);x+=width+4;
+            }
+            _lblHudCpu.Width=w<900?188:208;_lblHudRam.Width=w<900?208:295;
+            _header.Invalidate();
 
-            int rx = w - pad, y = 11;
-            rx -= _btnTheme.Width; _btnTheme.Location = new Point(rx, y); rx -= gap;
-            rx -= _btnTop.Width; _btnTop.Location = new Point(rx, y); rx -= gap;
-            rx -= _btnPause.Width; _btnPause.Location = new Point(rx, y); rx -= gap;
-            rx -= _btnRamRescue.Width; _btnRamRescue.Location = new Point(rx, y); rx -= gap;
-            int brandRight = (_lblTag != null && _lblTag.Visible) ? (_lblTag.Right + 10) : 194;
-            int sw = Math.Min(210, rx - brandRight);
-            if (sw >= 120)
-            {
-                if (_header.Height != 50) _header.Height = 50;
-                _txtSearch.SetBounds(rx - sw, y + 1, sw, 26);
-            }
-            else
-            {
-                if (_header.Height != 84) _header.Height = 84;
-                _txtSearch.SetBounds(pad, 48, Math.Max(180, w - pad * 2), 26);
-            }
 
-            // Proportional Ariakit tabs
-            int avail = w - pad * 2 - gap * 3;
-            int tw = Math.Min(164, Math.Max(120, avail / 4));
-            int tx = pad;
-            for (int i = 0; i < 4; i++)
-            {
-                _tabBtns[i].SetBounds(tx, 5, tw, 28);
-                tx += tw + gap;
-            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         }
 
         private static string FindSiblingExe(string folder, string exeName)
@@ -899,7 +916,7 @@ namespace NillyTaskPro
 
         private ContextMenuStrip BuildProcContextMenu()
         {
-            ContextMenuStrip cm = new ContextMenuStrip();
+            ContextMenuStrip cm = NillyHub.HubMenuColors.CreateMenu(_dark,Font);
             cm.Items.Add("✕ Τερματισμός Διεργασίας (Del)", null, delegate { KillSelectedProcess(false); });
             cm.Items.Add("✕✕ Τερματισμός Δέντρου (Kill Tree)", null, delegate { KillSelectedProcess(true); });
             cm.Items.Add(new ToolStripSeparator());
@@ -951,8 +968,8 @@ namespace NillyTaskPro
             AkButton b = new AkButton
             {
                 Kind = kind, Icon = icon,
-                Text = txt, Width = w, Height = 28,
-                Font = new Font("Segoe UI", 8.3f, FontStyle.Bold),
+                Text = txt, Width = w, Height = 34,
+                Font = new Font("Segoe UI", 8.8f, FontStyle.Bold),
                 Margin = new Padding(0, 1, 6, 0)
             };
             b.Click += onClick;
@@ -966,46 +983,57 @@ namespace NillyTaskPro
             _perfView.Visible = (idx == 1);
             _startupPage.Visible = (idx == 2);
             _svcPage.Visible = (idx == 3);
-            StyleTabs();
+            UpdateFilter();StyleTabs();_header.Invalidate();
             FitActiveColumns();
             if (idx == 1) _perfView.Invalidate();
         }
 
         private void FitActiveColumns()
         {
-            try
-            {
-                if (_activeTab == 0 && _lvProc.ClientSize.Width > 300)
-                {
-                    int used = 210 + 66 + 74 + 96 + 70 + 112 + 22;
-                    _lvProc.Columns[6].Width = Math.Max(180, _lvProc.ClientSize.Width - used);
-                }
-                else if (_activeTab == 2 && _lvStartup.ClientSize.Width > 300)
-                {
-                    int used = 210 + 112 + 84 + 22;
-                    _lvStartup.Columns[3].Width = Math.Max(220, _lvStartup.ClientSize.Width - used);
-                }
-                else if (_activeTab == 3 && _lvSvc.ClientSize.Width > 300)
-                {
-                    int used = 210 + 120 + 22;
-                    _lvSvc.Columns[1].Width = Math.Max(240, _lvSvc.ClientSize.Width - used);
-                }
-            }
-            catch { }
+            DarkListView lv=_activeTab==0?_lvProc:_activeTab==2?_lvStartup:_activeTab==3?_lvSvc:null;
+            if(lv==null||lv.ClientSize.Width<500)return;
+            int w=lv.ClientSize.Width-1;
+            int[] widths;
+            if(_activeTab==0){
+                int name=w<890?165:218;
+                widths=new[]{name,70,82,106,82,127,Math.Max(60,w-name-467)};
+            }else if(_activeTab==2)widths=new[]{212,119,90,w-421};
+            else widths=new[]{213,w-343,130};
+            lv.BeginUpdate();
+            try{for(int i=0;i<widths.Length;i++)if(lv.Columns[i].Width!=widths[i])lv.Columns[i].Width=widths[i];}
+            finally{lv.EndUpdate();}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         }
 
         public void ApplyTheme()
         {
             Native.SetDarkTitlebar(Handle, _dark);
-            Color bg = _dark ? Color.FromArgb(29, 31, 32) : Color.FromArgb(248, 249, 250);
-            Color well = _dark ? Color.FromArgb(24, 26, 27) : Color.White;
-            Color top = _dark ? Color.FromArgb(34, 36, 38) : Color.White;
-            Color subBg = _dark ? Color.FromArgb(31, 33, 35) : Color.FromArgb(240, 242, 245);
+            Color bg = _dark ? Color.FromArgb(20, 21, 25) : Color.FromArgb(248, 249, 250);
+            Color well = _dark ? Color.FromArgb(20, 21, 25) : Color.White;
+            Color top = _dark ? Color.FromArgb(30, 32, 39) : Color.White;
+            Color subBg = _dark ? Color.FromArgb(26, 27, 33) : Color.FromArgb(240, 242, 245);
             Color fg = _dark ? Color.FromArgb(242, 244, 247) : Color.FromArgb(26, 29, 33);
-            Color muted = _dark ? Color.FromArgb(154, 160, 168) : Color.FromArgb(95, 104, 116);
-            Color orange = Color.FromArgb(252, 150, 31);
-            Color green = Color.FromArgb(166, 226, 46);
-            Color cyan = Color.FromArgb(102, 217, 239);
+            Color muted = _dark ? Color.FromArgb(166, 177, 196) : Color.FromArgb(95, 104, 116);
+            Color orange=_dark?Color.FromArgb(252,158,51):Color.FromArgb(158,74,0);
+            Color green=_dark?Color.FromArgb(113,219,168):Color.FromArgb(19,112,74);
+            Color cyan=_dark?Color.FromArgb(101,202,240):Color.FromArgb(17,105,148);
 
             BackColor = bg; _bodyHost.BackColor = bg;
             _header.BackColor = top; _tabBar.BackColor = top; _footer.BackColor = top;
@@ -1021,7 +1049,7 @@ namespace NillyTaskPro
             _lblHudRam.ForeColor = cyan;
             _lblHudTop.ForeColor = orange;
             _lblStatus.ForeColor = muted;
-            _lblCredit.ForeColor = orange;
+            SetPalette();
             _btnTheme.Icon = _dark ? AkIcon.Sun : AkIcon.Moon;
 
             AkButton[] allBtns = new AkButton[]
@@ -1039,13 +1067,20 @@ namespace NillyTaskPro
             foreach (DarkListView lv in new DarkListView[] { _lvProc, _lvStartup, _lvSvc })
             { lv.DarkMode = _dark; lv.BackColor = well; lv.ForeColor = fg; lv.Invalidate(); }
             _perfView.DarkMode = _dark;
-            _perfView.Invalidate();
+            _perfView.Invalidate();FilterCurrentView();
+            if(_lvProc.ContextMenuStrip!=null){
+                var oldMenu=_lvProc.ContextMenuStrip;_lvProc.ContextMenuStrip=BuildProcContextMenu();oldMenu.Dispose();
+            }
         }
 
         private void StyleTopButtons()
         {
             _btnTop.Active = TopMost; _btnTop.Dark = _dark; _btnTop.Invalidate();
-            _btnPause.Active = _paused; _btnPause.Icon = _paused ? AkIcon.Play : AkIcon.Pause; _btnPause.Dark = _dark; _btnPause.Invalidate();
+            _btnTop.Kind=TopMost?AkKind.AccentOutline:AkKind.Secondary;
+            _btnPause.Text=_paused?"Συνέχεια":"Παύση";
+            _btnPause.Kind=_paused?AkKind.AccentOutline:AkKind.Secondary;
+            _btnPause.Active=_paused; _btnPause.Icon=_paused?AkIcon.Play:AkIcon.Pause; _btnPause.Dark=_dark;
+            _btnPause.Invalidate(); _header.Invalidate();
         }
 
         private void StyleTabs()
@@ -1141,16 +1176,16 @@ namespace NillyTaskPro
 
             TimeSpan up = TimeSpan.FromMilliseconds(Native.GetTickCount64());
             string batStr = Native.GetBatterySummary();
-            string upStr = string.Format("{0}η {1}ω {2}λ{3}", up.Days, up.Hours, up.Minutes, batStr);
+            string upStr = string.Format("{0}η {1}ω {2}λ{3}", up.Days, up.Hours, up.Minutes, "");
 
             ProcInfo heaviest = null;
             for (int i = 0; i < list.Count; i++)
                 if (heaviest == null || list[i].RamMb > heaviest.RamMb) heaviest = list[i];
 
             _lblHudCpu.Text = string.Format("CPU: {0:0.0}%  ·  {1} διεργασίες", sysCpuPct, list.Count);
-            _lblHudRam.Text = string.Format("RAM: {0:0.0}%  ({1:0.0} / {2:0.0} GB){3}", ramPct, usedGb, totalGb, batStr);
+            _lblHudRam.Text = string.Format("RAM: {0:0.0}%  ({1:0.0} / {2:0.0} GB){3}", ramPct, usedGb, totalGb, _hudBar.Width<900?"":batStr);
             _lblHudTop.Text = heaviest != null
-                ? string.Format("Πιο βαρύ τώρα: {0} ({1:0.0} MB)", heaviest.Name, heaviest.RamMb)
+                ? string.Format("Περισσότερη RAM  ·  {0} ({1:0.0} MB)", heaviest.Name, heaviest.RamMb)
                 : "";
             _tabBtns[0].Text = "Διεργασίες (" + list.Count + ")";
 
@@ -1194,9 +1229,9 @@ namespace NillyTaskPro
 
             Color fg = _dark ? Color.FromArgb(232, 236, 244) : Color.FromArgb(24, 28, 36);
             Color muted = _dark ? Color.FromArgb(136, 144, 160) : Color.FromArgb(100, 110, 126);
-            Color orange = Color.FromArgb(252, 150, 31);
-            Color pink = Color.FromArgb(249, 38, 114);
-            Color green = Color.FromArgb(166, 226, 46);
+            Color orange=_dark?Color.FromArgb(252,158,51):Color.FromArgb(158,74,0);
+            Color pink=_dark?Color.FromArgb(255,109,134):Color.FromArgb(181,36,67);
+            Color green=_dark?Color.FromArgb(113,219,168):Color.FromArgb(19,112,74);
 
             _lvProc.BeginUpdate();
             _lvProc.Items.Clear();
@@ -1216,7 +1251,7 @@ namespace NillyTaskPro
                 if (p.Pid == selectedPid) it.Selected = true;
                 _lvProc.Items.Add(it);
             }
-            _lvProc.EndUpdate();
+            _lvProc.EndUpdate(); if(_lvProc.Columns[6].Width+_lvProc.Columns[0].Width+467!=_lvProc.ClientSize.Width-1)FitActiveColumns();
         }
 
         private ProcInfo GetSelectedProc()
@@ -1238,6 +1273,7 @@ namespace NillyTaskPro
                 if (MessageBox.Show(this, "Προσοχή: Το «" + p.Name + "» είναι βασική διεργασία Windows.\r\nΘέλεις σίγουρα να την τερματίσεις;", "Επιβεβαίωση — NillyTask Pro", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                     return;
             }
+            else if(MessageBox.Show(this,"Να τερματιστεί η διεργασία «"+p.Name+"»"+(killTree?" και οι θυγατρικές της":"")+"; Μπορεί να χαθούν μη αποθηκευμένες αλλαγές.","NillyTask Pro",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             try
             {
                 if (killTree)
@@ -1387,8 +1423,8 @@ namespace NillyTaskPro
             string q = (_txtSearch.Text ?? "").Trim();
             Color fg = _dark ? Color.FromArgb(232, 236, 244) : Color.FromArgb(24, 28, 36);
             Color muted = _dark ? Color.FromArgb(136, 144, 160) : Color.FromArgb(100, 110, 126);
-            Color green = Color.FromArgb(166, 226, 46);
-            Color pink = Color.FromArgb(249, 38, 114);
+            Color green=_dark?Color.FromArgb(113,219,168):Color.FromArgb(19,112,74);
+            Color pink=_dark?Color.FromArgb(255,109,134):Color.FromArgb(181,36,67);
 
             _lvStartup.BeginUpdate();
             _lvStartup.Items.Clear();
@@ -1408,7 +1444,7 @@ namespace NillyTaskPro
                 it.Tag = se;
                 _lvStartup.Items.Add(it);
             }
-            _lvStartup.EndUpdate();
+            _lvStartup.EndUpdate(); FitActiveColumns();
         }
 
         private void ToggleSelectedStartup()
@@ -1476,7 +1512,7 @@ namespace NillyTaskPro
             string q = (_txtSearch.Text ?? "").Trim();
             Color fg = _dark ? Color.FromArgb(232, 236, 244) : Color.FromArgb(24, 28, 36);
             Color muted = _dark ? Color.FromArgb(136, 144, 160) : Color.FromArgb(100, 110, 126);
-            Color green = Color.FromArgb(166, 226, 46);
+            Color green=_dark?Color.FromArgb(113,219,168):Color.FromArgb(19,112,74);
 
             _lvSvc.BeginUpdate();
             _lvSvc.Items.Clear();
@@ -1495,7 +1531,7 @@ namespace NillyTaskPro
                 it.Tag = s;
                 _lvSvc.Items.Add(it);
             }
-            _lvSvc.EndUpdate();
+            _lvSvc.EndUpdate(); FitActiveColumns();
         }
 
         private void ControlSelectedService(bool start)
@@ -1573,16 +1609,16 @@ namespace NillyTaskPro
         {
             _paused = !_paused;
             StyleTopButtons();
-            _lblStatus.Text = _paused ? "Παύση ανανέωσης (πάτα Space για συνέχεια)" : "Ζωντανή παρακολούθηση (1.5s)";
+            _lblStatus.Text = _paused ? "Παύση ανανέωσης (πάτα Space για συνέχεια)" : "Ζωντανή παρακολούθηση   ·   1,5 δευτ.";
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (keyData == (Keys.Control | Keys.F)) { _txtSearch.Focus(); _txtSearch.SelectAll(); return true; }
+            if (keyData == (Keys.Control | Keys.F)) { if(_activeTab==1)SwitchTab(0); _txtSearch.Focus(); _txtSearch.SelectAll(); return true; }
             if (keyData == (Keys.Control | Keys.T)) { TopMost = !TopMost; StyleTopButtons(); return true; }
-            if (keyData == Keys.F5) { RefreshProcesses(); return true; }
-            if (keyData == Keys.Delete && _activeTab == 0 && !_txtSearch.Focused) { KillSelectedProcess(false); return true; }
-            if (keyData == Keys.Space && !_txtSearch.Focused) { TogglePause(); return true; }
+            if (keyData == Keys.F5) { if(_activeTab==2)LoadStartupItems();else if(_activeTab==3)LoadServices();else RefreshProcesses(); return true; }
+            if (keyData == Keys.Delete && _activeTab == 0 && _lvProc.Focused) { KillSelectedProcess(false); return true; }
+            if (keyData == Keys.Space && !_txtSearch.Focused && !(ActiveControl is Button)) { TogglePause(); return true; }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
@@ -1591,7 +1627,11 @@ namespace NillyTaskPro
             if (disposing)
             {
                 if (_refreshTimer != null) _refreshTimer.Dispose();
-                if (_logoBmp != null) { _logoBmp.Dispose(); _logoBmp = null; }
+                foreach(var lv in new[]{_lvProc,_lvStartup,_lvSvc})if(lv!=null&&!lv.IsDisposed){
+                    if(lv.ContextMenuStrip!=null)lv.ContextMenuStrip.Dispose();
+                    if(lv.SmallImageList!=null)lv.SmallImageList.Dispose();
+                }
+                if(Profile!=null)Profile.Dispose();
                 _tip.Dispose();
             }
             base.Dispose(disposing);
@@ -1623,7 +1663,18 @@ namespace NillyTaskPro
             bool createdNew;
             using (Mutex m = new Mutex(true, "Local\\NillyTaskPro_SingleInstance_v1", out createdNew))
             {
-                Application.Run(SuiteUpdater.Attach(new MainForm(false, initFilter), "nillytask-pro", "NillyTask-Pro", "Install_NillyTaskPro.ps1"));
+            bool reload;
+            do {
+                using(var window=new MainForm(false,initFilter)){
+#if PREVIEW
+                    Application.Run(window);
+#else
+                    Application.Run(SuiteUpdater.Attach(window, "nillytask-pro", "NillyTask-Pro", "Install_NillyTaskPro.ps1"));
+#endif
+                    reload=window.ReloadProfile;
+                }
+                initFilter=null;
+            }while(reload);
             }
             return 0;
         }
@@ -2423,7 +2474,7 @@ namespace NillyTaskPro
             public void Show(AkButton anchor, string text)
             {
                 if (_anchor != null) Hide(_anchor);
-                _tip.BackColor = anchor.Dark ? System.Drawing.Color.FromArgb(34, 36, 38) : System.Drawing.Color.White;
+                _tip.BackColor = anchor.Dark ? System.Drawing.Color.FromArgb(30, 32, 39) : System.Drawing.Color.White;
                 _tip.ForeColor = anchor.Dark ? System.Drawing.Color.FromArgb(242, 244, 247) : System.Drawing.Color.FromArgb(26, 29, 33);
                 _anchor = anchor;
                 _shownAt = System.Environment.TickCount;
@@ -2468,7 +2519,7 @@ namespace NillyTaskPro
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            System.Drawing.Color parentBg = Parent != null ? Parent.BackColor : (Dark ? System.Drawing.Color.FromArgb(29, 31, 32) : System.Drawing.Color.FromArgb(248, 249, 250));
+            System.Drawing.Color parentBg = Parent != null ? Parent.BackColor : (Dark ? System.Drawing.Color.FromArgb(20, 21, 25) : System.Drawing.Color.FromArgb(248, 249, 250));
             g.Clear(parentBg);
 
             System.Drawing.Color accent = Dark ? System.Drawing.Color.FromArgb(252, 150, 31) : System.Drawing.Color.FromArgb(224, 118, 12);
@@ -2478,7 +2529,7 @@ namespace NillyTaskPro
             System.Drawing.Color border = Dark ? System.Drawing.Color.FromArgb(58, 62, 66) : System.Drawing.Color.FromArgb(210, 216, 224);
             System.Drawing.Color borderHov = Dark ? System.Drawing.Color.FromArgb(84, 89, 95) : System.Drawing.Color.FromArgb(176, 184, 196);
             System.Drawing.Color fgMain = Dark ? System.Drawing.Color.FromArgb(242, 244, 247) : System.Drawing.Color.FromArgb(26, 29, 33);
-            System.Drawing.Color fgMuted = Dark ? System.Drawing.Color.FromArgb(154, 160, 168) : System.Drawing.Color.FromArgb(95, 104, 116);
+            System.Drawing.Color fgMuted = Dark ? System.Drawing.Color.FromArgb(166, 177, 196) : System.Drawing.Color.FromArgb(95, 104, 116);
             System.Drawing.Color fgDis = Dark ? System.Drawing.Color.FromArgb(92, 97, 104) : System.Drawing.Color.FromArgb(170, 178, 188);
 
             bool en = Enabled;
