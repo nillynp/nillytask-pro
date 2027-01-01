@@ -30,7 +30,7 @@ if ($needBuild) {
     if (-not (Test-Path $csc)) { throw 'Δεν βρέθηκε ο .NET Framework 4.x C# compiler (csc.exe).' }
     Write-Host '  [1/2] Μεταγλώττιση NillyTaskPro.exe (Native Win32 Task Manager)...' -ForegroundColor Yellow
     $cscArgs = @(
-        '/nologo', '/target:winexe', '/optimize+', '/utf8output', '/platform:anycpu', "/out:$exePath",
+        '/noconfig', '/nologo', '/target:winexe', '/optimize+', '/utf8output', '/platform:anycpu', "/out:$exePath",
         '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:System.ServiceProcess.dll'
     )
     if (Test-Path $icoPath) { $cscArgs += "/win32icon:$icoPath", "/resource:$icoPath,NillyTaskPro.ico" }
